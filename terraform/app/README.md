@@ -14,7 +14,7 @@ projects.
   integrations, custom CORS gateway responses, the active `prod` deployment,
   and stage.
 - `GetRandomAlphabeticalSong` Lambda, its app-specific layer version, execution
-  role and logging policy attachment, both existing API invoke permissions,
+  role and logging policy attachment, the API invoke permission,
   and CloudWatch log group.
 
 The API’s active DNS target is the regional S3 website endpoint. The discovered
@@ -36,17 +36,15 @@ terraform plan
 
 `terraform.tfstate` is a local ignored file and was populated by importing the
 existing resources. Keep it backed up and private. Do not run `terraform apply`
-unless you have reviewed a fresh plan and intend to change AWS. No apply was
-used during adoption.
+unless you have reviewed a fresh plan and intend to change AWS. The approved
+role, logging policy, API permission, and S3 policy updates have been applied.
 
-The local `lambda-package.zip` and `layer-package.zip` files are the exact live
-Lambda deployment package and layer package; their SHA-256 hashes matched AWS.
-They are ignored by Git because they are build artifacts, but the AWS provider
-requires local package paths to exist when planning these imported resources.
-Keep them beside the local state or retrieve/rebuild them when recreating a
-checkout. Lifecycle settings ignore package metadata changes for the adopted
-function and immutable layer version. To manage a future code deployment,
-deliberately update this lifecycle policy and review the resulting plan first.
+The Lambda and layer package ZIPs are ignored by Git and are not needed for a
+no-change plan or routine apply. Their configured paths are needed if Terraform
+is deliberately used to create or update the function or layer. Lifecycle
+settings currently ignore package changes for the adopted function and layer.
+Restore or rebuild the packages before managing a future code deployment, and
+review the resulting plan first.
 
 ## Adoption details
 
