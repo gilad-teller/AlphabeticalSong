@@ -8,9 +8,6 @@ data "aws_route53_zone" "tellerapps" {
 resource "aws_s3_bucket" "website" {
   bucket = var.website_bucket_name
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_s3_bucket_ownership_controls" "website" {
@@ -20,9 +17,6 @@ resource "aws_s3_bucket_ownership_controls" "website" {
     object_ownership = "BucketOwnerEnforced"
   }
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_s3_bucket_website_configuration" "website" {
@@ -32,9 +26,6 @@ resource "aws_s3_bucket_website_configuration" "website" {
     suffix = "AlphabeticalSong.html"
   }
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_s3_bucket_public_access_block" "website" {
@@ -44,9 +35,6 @@ resource "aws_s3_bucket_public_access_block" "website" {
   block_public_policy     = false
   restrict_public_buckets = false
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_s3_bucket_policy" "website" {
@@ -62,9 +50,6 @@ resource "aws_s3_bucket_policy" "website" {
     }]
   })
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "website" {
@@ -77,9 +62,6 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "website" {
     bucket_key_enabled = true
   }
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_route53_record" "website" {
@@ -93,7 +75,4 @@ resource "aws_route53_record" "website" {
     evaluate_target_health = false
   }
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }

@@ -41,9 +41,6 @@ resource "aws_api_gateway_rest_api" "app" {
     types = ["REGIONAL"]
   }
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_api_gateway_method" "get" {
@@ -56,9 +53,6 @@ resource "aws_api_gateway_method" "get" {
     "method.request.querystring.artist" = false
   }
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_api_gateway_method_response" "get_200" {
@@ -73,9 +67,6 @@ resource "aws_api_gateway_method_response" "get_200" {
     "application/json" = "Empty"
   }
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_api_gateway_integration" "get" {
@@ -89,9 +80,6 @@ resource "aws_api_gateway_integration" "get" {
   content_handling        = "CONVERT_TO_TEXT"
   timeout_milliseconds    = 29000
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_api_gateway_integration_response" "get_200" {
@@ -104,9 +92,6 @@ resource "aws_api_gateway_integration_response" "get_200" {
   }
   depends_on = [aws_api_gateway_integration.get]
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_api_gateway_method" "options" {
@@ -116,9 +101,6 @@ resource "aws_api_gateway_method" "options" {
   authorization    = "NONE"
   api_key_required = false
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_api_gateway_method_response" "options_200" {
@@ -135,9 +117,6 @@ resource "aws_api_gateway_method_response" "options_200" {
     "application/json" = "Empty"
   }
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_api_gateway_integration" "options" {
@@ -148,9 +127,6 @@ resource "aws_api_gateway_integration" "options" {
   passthrough_behavior = "WHEN_NO_MATCH"
   timeout_milliseconds = 29000
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_api_gateway_integration_response" "options_200" {
@@ -165,9 +141,6 @@ resource "aws_api_gateway_integration_response" "options_200" {
   }
   depends_on = [aws_api_gateway_integration.options]
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_api_gateway_gateway_response" "cors" {
@@ -181,16 +154,35 @@ resource "aws_api_gateway_gateway_response" "cors" {
     "application/json" = "{\"message\":$context.error.messageString}"
   }
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }
 
 resource "aws_api_gateway_deployment" "prod" {
   rest_api_id = aws_api_gateway_rest_api.app.id
 
+  triggers = {
+    redeployment = sha1(jsonencode({
+      methods = [
+        aws_api_gateway_method.get,
+        aws_api_gateway_method.options,
+      ]
+      method_responses = [
+        aws_api_gateway_method_response.get_200,
+        aws_api_gateway_method_response.options_200,
+      ]
+      integrations = [
+        aws_api_gateway_integration.get,
+        aws_api_gateway_integration.options,
+      ]
+      integration_responses = [
+        aws_api_gateway_integration_response.get_200,
+        aws_api_gateway_integration_response.options_200,
+      ]
+      gateway_responses = aws_api_gateway_gateway_response.cors
+    }))
+  }
+
   lifecycle {
-    prevent_destroy = true
+    create_before_destroy = true
   }
 }
 
@@ -201,7 +193,4 @@ resource "aws_api_gateway_stage" "prod" {
   cache_cluster_enabled = false
   xray_tracing_enabled  = false
 
-  lifecycle {
-    prevent_destroy = true
-  }
 }

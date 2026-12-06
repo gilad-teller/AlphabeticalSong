@@ -17,6 +17,10 @@ projects.
   role and logging policy attachment, the API invoke permission,
   and CloudWatch log group.
 
+The API deployment hashes its methods, integrations, method and integration
+responses, and gateway responses. Changes to these settings replace the
+deployment and update the `prod` stage to serve the new snapshot.
+
 The API’s active DNS target is the regional S3 website endpoint. The discovered
 CloudFront distribution belongs to `oref.tellerapps.net`; the wildcard ACM
 certificate is shared and is not used by this HTTP S3 website. Neither is
