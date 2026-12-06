@@ -57,10 +57,6 @@ resource "aws_iam_role" "lambda" {
       Action = "sts:AssumeRole"
     }]
   })
-
-  lifecycle {
-    create_before_destroy = true
-  }
 }
 
 resource "aws_iam_policy" "lambda_logs" {
@@ -93,19 +89,11 @@ resource "aws_iam_policy" "lambda_logs" {
       }
     ]
   })
-
-  lifecycle {
-    create_before_destroy = true
-  }
 }
 
 resource "aws_iam_role_policy_attachment" "lambda_logs" {
   role       = aws_iam_role.lambda.name
   policy_arn = aws_iam_policy.lambda_logs.arn
-
-  lifecycle {
-    create_before_destroy = true
-  }
 }
 
 resource "aws_cloudwatch_log_group" "lambda" {
