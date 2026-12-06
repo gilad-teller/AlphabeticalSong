@@ -162,4 +162,11 @@ cython_debug/
 *.zip
 *.bak
 
+# Terraform working data, credentials, and account inventory
+terraform/**/.terraform/
+terraform/**/terraform.tfstate*
+terraform/**/terraform.tfvars
+terraform/**/discovery/
+terraform/app/*.zip
+
 AlphabeticalSong/.vs/

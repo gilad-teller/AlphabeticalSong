@@ -1,0 +1,3 @@
+aws_region           = "il-central-1"
+website_bucket_name  = "alphabeticalsong.tellerapps.net"
+lambda_function_name = "GetRandomAlphabeticalSong"
